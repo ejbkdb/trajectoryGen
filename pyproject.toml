@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flyout"
+version = "0.1.0"
+description = "Truth-track trajectory generation for ballistic, MaRV, HGV, HCM, and CVT vehicles."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "Proprietary"}
+authors = [
+  {name = "OpenAI Codex"}
+]
+dependencies = [
+  "numpy>=1.21,<2",
+  "scipy>=1.9",
+  "pyproj>=3.5",
+]
+
+[project.optional-dependencies]
+science = [
+  "astropy>=5.3",
+  "pyatmos>=0.2",
+]
+integration = [
+  "jsbsim>=1.2.4",
+  "stonesoup>=1.4",
+]
+visualization = [
+  "plotly>=5.0",
+]
+highfidelity = [
+  "openmdao>=3.25,<3.40",
+  "dymos>=1.10,<1.15",
+  "numba>=0.59,<0.60",
+]
+dev = [
+  "pytest>=7.1",
+]
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["flyout*"]
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+testpaths = ["tests"]
+markers = [
+  "fast: fast-running deterministic unit tests",
+  "slow: slower integration-style tests",
+]

@@ -1,0 +1,45 @@
+# Virtual environments
+.venv/
+.venv.broken.*/
+venv/
+env/
+
+# Micromamba / conda
+.micromamba/
+tools/micromamba/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+*.egg
+build/
+dist/
+.eggs/
+
+# Testing / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.settings/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Project-specific
+*_out/
+examples/output/
+tasks*.json

@@ -1,0 +1,149 @@
+<?xml version="1.0"?>
+<system name="HCM Cruise Control"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="http://jsbsim.sourceforge.net/JSBSimSystem.xsd">
+
+  <property value="0.0">guidance/heading-cmd-deg</property>
+  <property value="82021.0">guidance/altitude-cmd-ft</property>
+  <property value="2.0">guidance/aoa-cmd-deg</property>
+  <property value="0.85">fcs/throttle-cmd-norm</property>
+
+  <channel name="Pitch">
+    <summer name="fcs/altitude-error-ft">
+      <input>guidance/altitude-cmd-ft</input>
+      <input>-position/h-sl-ft</input>
+      <clipto>
+        <min>-10000.0</min>
+        <max>10000.0</max>
+      </clipto>
+      <output>fcs/altitude-error-ft</output>
+    </summer>
+
+    <pure_gain name="fcs/altitude-bias-deg">
+      <input>fcs/altitude-error-ft</input>
+      <gain>0.00002</gain>
+      <clipto>
+        <min>-2.0</min>
+        <max>2.0</max>
+      </clipto>
+      <output>fcs/altitude-bias-deg</output>
+    </pure_gain>
+
+    <summer name="fcs/aoa-error-deg">
+      <input>guidance/aoa-cmd-deg</input>
+      <input>fcs/altitude-bias-deg</input>
+      <input>-aero/alpha-deg</input>
+      <clipto>
+        <min>-10.0</min>
+        <max>10.0</max>
+      </clipto>
+      <output>fcs/aoa-error-deg</output>
+    </summer>
+
+    <pure_gain name="fcs/elevator-command">
+      <input>fcs/aoa-error-deg</input>
+      <gain>0.16</gain>
+      <clipto>
+        <min>-1.0</min>
+        <max>1.0</max>
+      </clipto>
+      <output>fcs/elevator-cmd-norm</output>
+    </pure_gain>
+
+    <aerosurface_scale name="fcs/elevator-position">
+      <input>fcs/elevator-cmd-norm</input>
+      <range>
+        <min>-0.35</min>
+        <max>0.35</max>
+      </range>
+      <output>fcs/elevator-pos-rad</output>
+    </aerosurface_scale>
+  </channel>
+
+  <channel name="Roll">
+    <summer name="fcs/heading-error-deg">
+      <input>guidance/heading-cmd-deg</input>
+      <input>-attitude/psi-deg</input>
+      <clipto>
+        <min>-45.0</min>
+        <max>45.0</max>
+      </clipto>
+      <output>fcs/heading-error-deg</output>
+    </summer>
+
+    <aerosurface_scale name="fcs/aileron-command">
+      <input>fcs/heading-error-deg</input>
+      <domain>
+        <min>-45.0</min>
+        <max>45.0</max>
+      </domain>
+      <range>
+        <min>-1.0</min>
+        <max>1.0</max>
+      </range>
+      <output>fcs/aileron-cmd-norm</output>
+    </aerosurface_scale>
+
+    <aerosurface_scale name="fcs/left-elevon">
+      <input>fcs/aileron-cmd-norm</input>
+      <range>
+        <min>-0.28</min>
+        <max>0.28</max>
+      </range>
+      <output>fcs/left-aileron-pos-rad</output>
+    </aerosurface_scale>
+
+    <aerosurface_scale name="fcs/right-elevon">
+      <input>-fcs/aileron-cmd-norm</input>
+      <range>
+        <min>-0.28</min>
+        <max>0.28</max>
+      </range>
+      <output>fcs/right-aileron-pos-rad</output>
+    </aerosurface_scale>
+  </channel>
+
+  <channel name="Yaw">
+    <aerosurface_scale name="fcs/rudder-command">
+      <input>-aero/beta-rad</input>
+      <domain>
+        <min>-0.25</min>
+        <max>0.25</max>
+      </domain>
+      <range>
+        <min>-1.0</min>
+        <max>1.0</max>
+      </range>
+      <output>fcs/rudder-cmd-norm</output>
+    </aerosurface_scale>
+
+    <aerosurface_scale name="fcs/rudder-position">
+      <input>fcs/rudder-cmd-norm</input>
+      <range>
+        <min>-0.22</min>
+        <max>0.22</max>
+      </range>
+      <output>fcs/rudder-pos-rad</output>
+    </aerosurface_scale>
+  </channel>
+
+  <channel name="Propulsion">
+    <fcs_function name="fcs/scramjet-thrust-schedule">
+      <function>
+        <product>
+          <property>fcs/throttle-cmd-norm</property>
+          <table>
+            <independentVar>velocities/mach</independentVar>
+            <tableData>
+              3.0 2500.0
+              5.0 4200.0
+              7.0 3600.0
+              8.0 2800.0
+            </tableData>
+          </table>
+        </product>
+      </function>
+      <output>propulsion/scramjet-thrust-lbf</output>
+    </fcs_function>
+  </channel>
+</system>

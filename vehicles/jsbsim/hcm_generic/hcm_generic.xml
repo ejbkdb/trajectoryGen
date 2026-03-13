@@ -1,0 +1,289 @@
+<?xml version="1.0"?>
+<?xml-stylesheet type="text/xsl" href="http://jsbsim.sourceforge.net/JSBSim.xsl"?>
+<fdm_config name="hcm_generic" version="2.0" release="ALPHA"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="http://jsbsim.sourceforge.net/JSBSim.xsd">
+
+  <fileheader>
+    <author>flyout</author>
+    <filecreationdate>2026-03-12</filecreationdate>
+    <version>0.3</version>
+    <description>Generic hypersonic cruise missile surrogate for JSBSim validation.</description>
+    <note>
+      The thrust model is implemented as an external reaction driven by the control system.
+      This avoids pretending that JSBSim has a native scramjet model while still permitting
+      stable high-speed cruise validation.
+    </note>
+  </fileheader>
+
+  <metrics>
+    <wingarea unit="M2">1.30</wingarea>
+    <wingspan unit="M">2.00</wingspan>
+    <chord unit="M">1.20</chord>
+    <htailarea unit="M2">0.20</htailarea>
+    <htailarm unit="M">1.40</htailarm>
+    <vtailarea unit="M2">0.12</vtailarea>
+    <vtailarm unit="M">1.40</vtailarm>
+    <location name="AERORP" unit="IN">
+      <x>120.0</x>
+      <y>0.0</y>
+      <z>0.0</z>
+    </location>
+    <location name="EYEPOINT" unit="IN">
+      <x>60.0</x>
+      <y>0.0</y>
+      <z>12.0</z>
+    </location>
+    <location name="VRP" unit="IN">
+      <x>0.0</x>
+      <y>0.0</y>
+      <z>0.0</z>
+    </location>
+  </metrics>
+
+  <mass_balance>
+    <ixx unit="KG*M2">420.0</ixx>
+    <iyy unit="KG*M2">1500.0</iyy>
+    <izz unit="KG*M2">1600.0</izz>
+    <emptywt unit="KG">900.0</emptywt>
+    <location name="CG" unit="IN">
+      <x>118.0</x>
+      <y>0.0</y>
+      <z>-2.0</z>
+    </location>
+  </mass_balance>
+
+  <ground_reactions>
+    <contact type="STRUCTURE" name="NOSE_CONTACT">
+      <location unit="IN">
+        <x>25.0</x>
+        <y>0.0</y>
+        <z>-10.0</z>
+      </location>
+      <static_friction>0.3</static_friction>
+      <dynamic_friction>0.2</dynamic_friction>
+      <rolling_friction>0.0</rolling_friction>
+      <spring_coeff unit="LBS/FT">12000.0</spring_coeff>
+      <damping_coeff unit="LBS/FT/SEC">12000.0</damping_coeff>
+      <max_steer unit="DEG">0.0</max_steer>
+      <brake_group>NONE</brake_group>
+      <retractable>0</retractable>
+    </contact>
+    <contact type="STRUCTURE" name="LEFT_WING_CONTACT">
+      <location unit="IN">
+        <x>118.0</x>
+        <y>-40.0</y>
+        <z>-8.0</z>
+      </location>
+      <static_friction>0.3</static_friction>
+      <dynamic_friction>0.2</dynamic_friction>
+      <rolling_friction>0.0</rolling_friction>
+      <spring_coeff unit="LBS/FT">12000.0</spring_coeff>
+      <damping_coeff unit="LBS/FT/SEC">12000.0</damping_coeff>
+      <max_steer unit="DEG">0.0</max_steer>
+      <brake_group>NONE</brake_group>
+      <retractable>0</retractable>
+    </contact>
+    <contact type="STRUCTURE" name="RIGHT_WING_CONTACT">
+      <location unit="IN">
+        <x>118.0</x>
+        <y>40.0</y>
+        <z>-8.0</z>
+      </location>
+      <static_friction>0.3</static_friction>
+      <dynamic_friction>0.2</dynamic_friction>
+      <rolling_friction>0.0</rolling_friction>
+      <spring_coeff unit="LBS/FT">12000.0</spring_coeff>
+      <damping_coeff unit="LBS/FT/SEC">12000.0</damping_coeff>
+      <max_steer unit="DEG">0.0</max_steer>
+      <brake_group>NONE</brake_group>
+      <retractable>0</retractable>
+    </contact>
+  </ground_reactions>
+
+  <external_reactions>
+    <property>propulsion/scramjet-thrust-lbf</property>
+    <force name="scramjet" frame="WIND">
+      <function>
+        <property>propulsion/scramjet-thrust-lbf</property>
+      </function>
+      <location unit="IN">
+        <x>18.0</x>
+        <y>0.0</y>
+        <z>0.0</z>
+      </location>
+      <direction>
+        <x>1.0</x>
+        <y>0.0</y>
+        <z>0.0</z>
+      </direction>
+    </force>
+  </external_reactions>
+
+  <propulsion/>
+
+  <system file="hcm_fcs"/>
+
+  <aerodynamics>
+    <axis name="DRAG">
+      <function name="aero/coefficient/CD0">
+        <description>Hypersonic cruise drag versus Mach.</description>
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <table>
+            <independentVar>velocities/mach</independentVar>
+            <tableData>
+              0.8 0.18
+              2.0 0.16
+              5.0 0.15
+              8.0 0.17
+            </tableData>
+          </table>
+        </product>
+      </function>
+    </axis>
+
+    <axis name="LIFT">
+      <function name="aero/coefficient/CLalpha">
+        <description>Lift due to angle of attack.</description>
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>aero/alpha-rad</property>
+          <table>
+            <independentVar>velocities/mach</independentVar>
+            <tableData>
+              0.8 0.90
+              2.0 0.80
+              5.0 0.65
+              8.0 0.50
+            </tableData>
+          </table>
+        </product>
+      </function>
+      <function name="aero/coefficient/CLde">
+        <description>Incremental lift from elevon command.</description>
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>fcs/elevator-pos-rad</property>
+          <value>0.20</value>
+        </product>
+      </function>
+    </axis>
+
+    <axis name="SIDE">
+      <function name="aero/coefficient/CYb">
+        <description>Side force due to sideslip.</description>
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>aero/beta-rad</property>
+          <value>-1.10</value>
+        </product>
+      </function>
+      <function name="aero/coefficient/CYdr">
+        <description>Rudder side force increment.</description>
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>fcs/rudder-pos-rad</property>
+          <value>0.26</value>
+        </product>
+      </function>
+    </axis>
+
+    <axis name="ROLL">
+      <function name="aero/coefficient/Clda">
+        <description>Roll moment due to elevon differential.</description>
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>metrics/bw-ft</property>
+          <difference>
+            <property>fcs/left-aileron-pos-rad</property>
+            <property>fcs/right-aileron-pos-rad</property>
+          </difference>
+          <value>0.06</value>
+        </product>
+      </function>
+      <function name="aero/coefficient/Clp">
+        <description>Roll damping.</description>
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>metrics/bw-ft</property>
+          <property>velocities/p-rad_sec</property>
+          <value>-0.12</value>
+        </product>
+      </function>
+    </axis>
+
+    <axis name="PITCH">
+      <function name="aero/coefficient/Cmalpha">
+        <description>Static pitch stability.</description>
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>metrics/cbarw-ft</property>
+          <property>aero/alpha-rad</property>
+          <value>-0.85</value>
+        </product>
+      </function>
+      <function name="aero/coefficient/Cmde">
+        <description>Pitch moment due to elevon command.</description>
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>metrics/cbarw-ft</property>
+          <property>fcs/elevator-pos-rad</property>
+          <value>-0.22</value>
+        </product>
+      </function>
+      <function name="aero/coefficient/Cmq">
+        <description>Pitch damping.</description>
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>metrics/cbarw-ft</property>
+          <property>velocities/q-rad_sec</property>
+          <value>-0.55</value>
+        </product>
+      </function>
+    </axis>
+
+    <axis name="YAW">
+      <function name="aero/coefficient/Cnb">
+        <description>Weathercock stability.</description>
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>metrics/bw-ft</property>
+          <property>aero/beta-rad</property>
+          <value>0.14</value>
+        </product>
+      </function>
+      <function name="aero/coefficient/Cndr">
+        <description>Yaw moment due to rudder.</description>
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>metrics/bw-ft</property>
+          <property>fcs/rudder-pos-rad</property>
+          <value>-0.05</value>
+        </product>
+      </function>
+      <function name="aero/coefficient/Cnr">
+        <description>Yaw damping.</description>
+        <product>
+          <property>aero/qbar-psf</property>
+          <property>metrics/Sw-sqft</property>
+          <property>metrics/bw-ft</property>
+          <property>velocities/r-rad_sec</property>
+          <value>-0.10</value>
+        </product>
+      </function>
+    </axis>
+  </aerodynamics>
+</fdm_config>

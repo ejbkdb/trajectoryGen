@@ -1,0 +1,124 @@
+<?xml version="1.0"?>
+<system name="MaRV Bank-To-Turn FCS"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="http://jsbsim.sourceforge.net/JSBSimSystem.xsd">
+
+  <property value="0.0">guidance/bank-angle-cmd-deg</property>
+  <property value="10.0">guidance/aoa-cmd-deg</property>
+
+  <channel name="Pitch">
+    <summer name="fcs/aoa-error-deg">
+      <input>guidance/aoa-cmd-deg</input>
+      <input>-aero/alpha-deg</input>
+      <clipto>
+        <min>-20.0</min>
+        <max>20.0</max>
+      </clipto>
+      <output>fcs/aoa-error-deg</output>
+    </summer>
+
+    <aerosurface_scale name="fcs/elevator-command">
+      <input>fcs/aoa-error-deg</input>
+      <domain>
+        <min>-20.0</min>
+        <max>20.0</max>
+      </domain>
+      <range>
+        <min>-1.0</min>
+        <max>1.0</max>
+      </range>
+      <output>fcs/elevator-cmd-norm</output>
+    </aerosurface_scale>
+
+    <kinematic name="fcs/elevator-servo">
+      <input>fcs/elevator-cmd-norm</input>
+      <traverse>
+        <setting>
+          <position>-1.0</position>
+          <time>0.15</time>
+        </setting>
+        <setting>
+          <position>1.0</position>
+          <time>0.15</time>
+        </setting>
+      </traverse>
+      <output>fcs/elevator-pos-norm</output>
+    </kinematic>
+
+    <aerosurface_scale name="fcs/elevator-position">
+      <input>fcs/elevator-pos-norm</input>
+      <range>
+        <min>-0.30</min>
+        <max>0.30</max>
+      </range>
+      <output>fcs/elevator-pos-rad</output>
+    </aerosurface_scale>
+  </channel>
+
+  <channel name="Roll">
+    <summer name="fcs/bank-error-deg">
+      <input>guidance/bank-angle-cmd-deg</input>
+      <input>-attitude/phi-deg</input>
+      <clipto>
+        <min>-60.0</min>
+        <max>60.0</max>
+      </clipto>
+      <output>fcs/bank-error-deg</output>
+    </summer>
+
+    <aerosurface_scale name="fcs/roll-command">
+      <input>fcs/bank-error-deg</input>
+      <domain>
+        <min>-60.0</min>
+        <max>60.0</max>
+      </domain>
+      <range>
+        <min>-1.0</min>
+        <max>1.0</max>
+      </range>
+      <output>fcs/aileron-cmd-norm</output>
+    </aerosurface_scale>
+
+    <aerosurface_scale name="fcs/left-fin">
+      <input>fcs/aileron-cmd-norm</input>
+      <range>
+        <min>-0.35</min>
+        <max>0.35</max>
+      </range>
+      <output>fcs/left-aileron-pos-rad</output>
+    </aerosurface_scale>
+
+    <aerosurface_scale name="fcs/right-fin">
+      <input>-fcs/aileron-cmd-norm</input>
+      <range>
+        <min>-0.35</min>
+        <max>0.35</max>
+      </range>
+      <output>fcs/right-aileron-pos-rad</output>
+    </aerosurface_scale>
+  </channel>
+
+  <channel name="Yaw">
+    <aerosurface_scale name="fcs/rudder-command">
+      <input>-aero/beta-rad</input>
+      <domain>
+        <min>-0.25</min>
+        <max>0.25</max>
+      </domain>
+      <range>
+        <min>-1.0</min>
+        <max>1.0</max>
+      </range>
+      <output>fcs/rudder-cmd-norm</output>
+    </aerosurface_scale>
+
+    <aerosurface_scale name="fcs/rudder-position">
+      <input>fcs/rudder-cmd-norm</input>
+      <range>
+        <min>-0.20</min>
+        <max>0.20</max>
+      </range>
+      <output>fcs/rudder-pos-rad</output>
+    </aerosurface_scale>
+  </channel>
+</system>
