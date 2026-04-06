@@ -11,7 +11,6 @@ import numpy as np
 
 from flyout.core import (
     ecef_to_ned_vector,
-    earth_rotation_velocity_ecef,
     geodetic_to_ecef,
     msl_to_ellipsoidal_height,
     ned_to_ecef_vector,
@@ -153,8 +152,7 @@ class CVTPropagator:
         ellipsoidal_alt_m = msl_to_ellipsoidal_height(lat_deg, lon_deg, alt_msl_m)
         ecef_m = geodetic_to_ecef(lat_deg, lon_deg, ellipsoidal_alt_m)
         wind_ecef_m_s = ned_to_ecef_vector(wind_ned_m_s, lat_deg, lon_deg)
-        velocity_relative_ecef_m_s = ned_to_ecef_vector(velocity_ground_ned_m_s, lat_deg, lon_deg)
-        velocity_ecef_m_s = velocity_relative_ecef_m_s + earth_rotation_velocity_ecef(ecef_m)
+        velocity_ecef_m_s = ned_to_ecef_vector(velocity_ground_ned_m_s, lat_deg, lon_deg)
 
         arrays["elapsed_s"].append(float((timestamp - arrays["epoch"]).total_seconds()))
         arrays["lat_deg"].append(float(lat_deg))

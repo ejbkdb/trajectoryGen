@@ -48,7 +48,7 @@ class CVTTests(unittest.TestCase):
         self.assertLess(float(step_delta_v.max()), 6.0)
         self.assertLess(float(np.percentile(np.linalg.norm(track.acceleration_ecef, axis=1), 95)), 0.5)
 
-    def test_velocity_ecef_includes_earth_rotation(self):
+    def test_velocity_ecef_matches_groundspeed_without_earth_rotation_inflation(self):
         track = generate_trajectory(
             TrajectoryConfig(
                 vehicle_type=VehicleType.CVT,
@@ -59,7 +59,11 @@ class CVTTests(unittest.TestCase):
                 cruise_alt_m=3000.0,
             )
         )
-        self.assertGreater(float(np.linalg.norm(track.velocity_ecef[0])), float(track.speed_ground[0]) + 300.0)
+        self.assertAlmostEqual(
+            float(np.linalg.norm(track.velocity_ecef[0])),
+            float(track.speed_ground[0]),
+            delta=1e-6,
+        )
         self.assertAlmostEqual(
             float(np.linalg.norm(track.velocity_ned[0, :2])),
             float(track.speed_ground[0]),

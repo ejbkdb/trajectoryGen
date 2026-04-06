@@ -12,7 +12,7 @@ from typing import Sequence
 import numpy as np
 
 from flyout.core.atmosphere import AtmosphereModel, STANDARD_ATMOSPHERE
-from flyout.core.frames import ecef_to_geodetic, ecef_to_ned_vector, earth_rotation_velocity_ecef, geodetic_to_ecef
+from flyout.core.frames import ecef_to_geodetic, ecef_to_ned_vector, geodetic_to_ecef
 
 
 def _as_epoch_seconds(launch_time: str | None, elapsed_s: np.ndarray) -> np.ndarray:
@@ -88,12 +88,11 @@ def _derive_motion_fields(
     atmosphere = atmosphere_model or STANDARD_ATMOSPHERE
     wind_ecef = np.zeros_like(ecef_m) if wind_ecef_m_s is None else np.asarray(wind_ecef_m_s, dtype=float)
 
-    relative_velocity_ecef_m_s = velocity_ecef_m_s - np.asarray([earth_rotation_velocity_ecef(position) for position in ecef_m], dtype=float)
     if velocity_ned_m_s is None:
         velocity_ned = np.asarray(
             [
-                ecef_to_ned_vector(relative_velocity, lat_value, lon_value)
-                for relative_velocity, lat_value, lon_value in zip(relative_velocity_ecef_m_s, lat_deg, lon_deg)
+                ecef_to_ned_vector(velocity_row, lat_value, lon_value)
+                for velocity_row, lat_value, lon_value in zip(velocity_ecef_m_s, lat_deg, lon_deg)
             ],
             dtype=float,
         )
