@@ -163,6 +163,7 @@ def generate_trajectory(config: TrajectoryConfig) -> TruthTrack:
             config.origin,
             config.target,
             dt=config.dt,
+            total_time_s=config.total_time_s,
             launch_time=config.launch_time,
             aircraft_config=aircraft_config,
             waypoints=config.waypoints,

@@ -190,6 +190,7 @@ class CVTPropagator:
         target_lla: tuple[float, float, float],
         launch_time: str,
         dt: float,
+        total_time_s: float | None,
         speed_ground_m_s: float,
         wind_model: WindModel,
         alt_m: float,
@@ -235,7 +236,11 @@ class CVTPropagator:
 
         segment_lengths_m = np.linalg.norm(np.diff(dense_positions_array, axis=0), axis=1)
         cumulative_lengths_m = np.concatenate(([0.0], np.cumsum(segment_lengths_m)))
-        sample_distances_m = np.arange(0.0, cumulative_lengths_m[-1] + 1e-9, speed_ground_m_s * dt)
+        sample_spacing_m = speed_ground_m_s * dt
+        max_distance_m = cumulative_lengths_m[-1]
+        if total_time_s is not None:
+            max_distance_m = min(max_distance_m, speed_ground_m_s * float(total_time_s))
+        sample_distances_m = np.arange(0.0, max_distance_m + 1e-9, sample_spacing_m)
         resampled_north_m = np.interp(sample_distances_m, cumulative_lengths_m, dense_positions_array[:, 0])
         resampled_east_m = np.interp(sample_distances_m, cumulative_lengths_m, dense_positions_array[:, 1])
         resampled_positions_ne = np.column_stack((resampled_north_m, resampled_east_m))
@@ -373,6 +378,7 @@ class CVTPropagator:
         origin_lla: tuple[float, float, float],
         target_lla: tuple[float, float, float],
         dt: float,
+        total_time_s: float | None = None,
         launch_time: str = "2026-01-01T00:00:00Z",
         aircraft_config: AircraftConfig | None = None,
         waypoints: Sequence[tuple[float, float, float]] | None = None,
@@ -397,6 +403,7 @@ class CVTPropagator:
                 target_lla=(float(target_lla[0]), float(target_lla[1]), constant_alt_m),
                 launch_time=launch_time,
                 dt=dt,
+                total_time_s=total_time_s,
                 speed_ground_m_s=speed_ground_m_s,
                 wind_model=wind_model_resolved,
                 alt_m=constant_alt_m,
@@ -466,8 +473,18 @@ class CVTPropagator:
         )
 
         segment_index = 0
+        horizon_tolerance_s = 1.0e-6
         while segment_index < len(segments):
-            dt_remaining_s = sample_interval_s
+            elapsed_s = float((timestamp - arrays["epoch"]).total_seconds())
+            if total_time_s is not None:
+                remaining_horizon_s = float(total_time_s) - elapsed_s
+                if remaining_horizon_s <= horizon_tolerance_s:
+                    break
+                step_dt_s = min(sample_interval_s, remaining_horizon_s)
+            else:
+                step_dt_s = sample_interval_s
+
+            dt_remaining_s = step_dt_s
             sample_phase = "cruise"
             sample_track_angle_deg = self._initial_track_angle(current_lla, segments[segment_index:])
             step_completed = False
@@ -508,7 +525,7 @@ class CVTPropagator:
             if segment_index >= len(segments) and dt_remaining_s > 1e-12:
                 break
 
-            timestamp = timestamp + timedelta(seconds=sample_interval_s)
+            timestamp = timestamp + timedelta(seconds=step_dt_s)
             self._append_state(
                 arrays,
                 timestamp,

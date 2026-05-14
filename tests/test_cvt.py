@@ -70,6 +70,25 @@ class CVTTests(unittest.TestCase):
             delta=1e-6,
         )
 
+    def test_total_time_limits_cvt_before_arrival(self):
+        track = generate_trajectory(
+            TrajectoryConfig(
+                vehicle_type=VehicleType.CVT,
+                aircraft_type=AircraftType.PROP_AIRCRAFT,
+                origin=(0.0, 0.0, 3000.0),
+                target=(0.0, 3.0, 3000.0),
+                dt=20.0,
+                total_time_s=95.0,
+                cruise_alt_m=3000.0,
+            )
+        )
+        elapsed_s = np.asarray(track.time, dtype=float) - float(track.time[0])
+        self.assertAlmostEqual(float(elapsed_s[-1]), 95.0, delta=1e-9)
+        np.testing.assert_allclose(np.diff(elapsed_s)[:-1], 20.0, atol=1e-9)
+        self.assertAlmostEqual(float(np.diff(elapsed_s)[-1]), 15.0, delta=1e-9)
+        self.assertTrue(np.allclose(track.speed_ground, 70.0, atol=1e-6))
+        self.assertLess(float(track.lon[-1]), 1.0)
+
     def test_wind_changes_airspeed_while_groundspeed_stays_constant(self):
         track = generate_trajectory(
             TrajectoryConfig(
